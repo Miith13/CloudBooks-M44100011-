@@ -41,6 +41,11 @@ services:
     container_name: cloudbooks-redis
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     networks:
       - cloudbooks-network
 
@@ -51,8 +56,67 @@ services:
       - "27017:27017"
     volumes:
       - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongo", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - cloudbooks-network
+  
+  user-service:
+    build: ./services/user-service
+    container_name: cloudbooks-user-service
+    ports:
+      - "3001:3001"
+    environment:
+      DB_HOST:     db
+      DB_USER:     cloudbooks_user
+      DB_PASSWORD: cloudbooks_password
+      DB_NAME:     cloudbooks_db
+      PORT:        3001
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - cloudbooks-network
+    restart: unless-stopped
+
+  books-service:
+    build: ./services/books-service
+    container_name: cloudbooks-books-service
+    ports:
+      - "3002:3002"
+    environment:
+      DB_HOST:     db
+      DB_USER:     cloudbooks_user
+      DB_PASSWORD: cloudbooks_password
+      DB_NAME:     cloudbooks_db
+      PORT:        3002
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - cloudbooks-network
+    restart: unless-stopped
+
+  borrow-service:
+    build: ./services/borrow-service
+    container_name: cloudbooks-borrow-service
+    ports:
+      - "3003:3003"
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379
+      PORT:      3003
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - cloudbooks-network
+    restart: unless-stopped
 
 volumes:
   mysql-data:
