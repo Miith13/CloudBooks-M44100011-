@@ -8,7 +8,7 @@ Parts done
 ### With Docker (Recommended)
 ```bash
 cd ~/cloudbooks-app/frontend
-docker build -t cloudeats-menu:v1.0 .
+docker build -t cloudbooks-menu:v1.0 .
 docker run -d -p 3000:80 --name menu cloudbooks-menu:v1.0
 # Access: http://localhost:3000/
 ```
