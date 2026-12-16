@@ -117,6 +117,24 @@ services:
     networks:
       - cloudbooks-network
     restart: unless-stopped
+    
+  api-gateway:
+    build: ./services/api-gateway
+    container_name: cloudbooks-api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      USER_SERVICE_URL:  http://user-service:3001
+      BOOKS_SERVICE_URL:  http://books-service:3002
+      BORROW_SERVICE_URL: http://borrow-service:3003
+      PORT: 8000
+    depends_on:
+      - user-service
+      - books-service
+      - borrow-service
+    networks:
+      - cloudbooks-network
+    restart: unless-stopped
 
 volumes:
   mysql-data:
